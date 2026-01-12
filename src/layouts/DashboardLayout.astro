@@ -1,0 +1,130 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const currentPath = new URL(Astro.request.url).pathname;
+
+const navItems = [
+  { name: 'Overview', path: '/admin' },
+  { name: 'Courses', path: '/courses' },
+  { name: 'Requirements', path: '/requirements' },
+  { name: 'Compliance', path: '/compliance' }
+];
+---
+
+<!doctype html>
+<html lang="en" class="antialiased">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style is:global>
+      :root{ --glass: rgba(255,255,255,0.6); }
+      .glass { background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.45)); backdrop-filter: blur(8px); }
+      .dark .glass { background: linear-gradient(180deg, rgba(15,23,42,0.6), rgba(15,23,42,0.45)); }
+      .avatar { width:48px;height:48px;border-radius:12px;object-fit:cover }
+      .status-dot { width:10px;height:10px;border-radius:9999px;display:inline-block;margin-right:8px }
+      .table-head { cursor:pointer }
+    </style>
+  </head>
+  <body class="bg-gradient-to-b from-zinc-100 to-zinc-50 dark:from-slate-900 dark:to-slate-800 text-slate-800 dark:text-slate-200 font-inter">
+    <div class="min-h-screen">
+      <!-- Topbar -->
+      <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg shadow-sm py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-6">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-gradient-to-br from-accent to-purple-600 text-white font-bold">S</div>
+                <div>
+                  <div class="text-lg font-semibold">Strava Admin</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">User management & data</div>
+                </div>
+              </div>
+              
+              <!-- Navigation -->
+              <nav class="hidden md:flex items-center gap-1">
+                {navItems.map(item => (
+                  <a
+                    href={item.path}
+                    class={`px-4 py-2 rounded-lg font-medium transition-colors duration-200 ${
+                      currentPath === item.path
+                        ? 'bg-accent/10 text-accent dark:text-accent/90'
+                        : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {item.name}
+                  </a>
+                ))}
+              </nav>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button id="themeToggle" class="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-white/60 dark:bg-slate-700/50 border border-transparent hover:brightness-95">
+                <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.36 6.36l-1.41-1.41M7.05 7.05 5.64 5.64m12.02 0-1.41 1.41M7.05 16.95l-1.41 1.41M12 7a5 5 0 100 10 5 5 0 000-10z"/>
+                </svg>
+                <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                </svg>
+                <span class="text-sm">Toggle theme</span>
+              </button>
+              <div class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-md bg-white/60 dark:bg-slate-700/50 border">
+                Welcome, <span class="font-semibold ml-1">Admin_name</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Navigation -->
+          <div class="md:hidden mt-4">
+            <div class="flex gap-1 overflow-x-auto pb-2">
+              {navItems.map(item => (
+                <a
+                  href={item.path}
+                  class={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors duration-200 ${
+                    currentPath === item.path
+                      ? 'bg-accent/10 text-accent dark:text-accent/90'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {item.name}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <slot />
+    </div>
+    <script>
+      // Theme toggle functionality
+      const htmlEl = document.documentElement; 
+      const themeToggle = document.getElementById('themeToggle'); 
+      
+      function setTheme(dark: boolean): void { 
+        if(dark) htmlEl.classList.add('dark'); 
+        else htmlEl.classList.remove('dark'); 
+        localStorage.setItem('prefersDark', dark ? '1' : '0'); 
+        document.getElementById('sunIcon')?.classList.toggle('hidden', dark); 
+        document.getElementById('moonIcon')?.classList.toggle('hidden', !dark); 
+      }
+
+      themeToggle?.addEventListener('click', ()=>{ 
+        setTheme(!htmlEl.classList.contains('dark')); 
+      });
+
+      // Initialize theme from localStorage or system preference
+      (function(){ 
+        const pref = localStorage.getItem('prefersDark'); 
+        if(pref===null){ 
+          setTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); 
+        } else setTheme(pref==='1'); 
+      })();
+    </script>
+  </body>
+</html>

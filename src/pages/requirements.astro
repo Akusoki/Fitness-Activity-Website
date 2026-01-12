@@ -1,0 +1,164 @@
+---
+import DashboardLayout from '../layouts/DashboardLayout.astro';
+
+const requirements = [
+  {
+    id: 'PE101',
+    course: 'Fitness Fundamentals',
+    weekly: {
+      frequency: 3,
+      duration: 30,
+      intensity: 'Moderate'
+    },
+    activities: ['Run', 'Walk'],
+    verification: {
+      gps: true,
+      heartRate: false,
+      photo: false
+    },
+    grading: {
+      completion: 70,
+      intensity: 15,
+      consistency: 15
+    }
+  },
+  {
+    id: 'PE205',
+    course: 'Advanced Conditioning',
+    weekly: {
+      frequency: 4,
+      duration: 45,
+      intensity: 'High'
+    },
+    activities: ['Run', 'Bike', 'Swim'],
+    verification: {
+      gps: true,
+      heartRate: true,
+      photo: false
+    },
+    grading: {
+      completion: 60,
+      intensity: 25,
+      consistency: 15
+    }
+  }
+];
+---
+
+<DashboardLayout title="Activity Requirements - Strava Admin">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Quick Actions -->
+    <div class="flex flex-wrap gap-4 mb-6">
+      <button class="px-4 py-2 bg-accent text-white rounded-lg">New Requirement</button>
+      <button class="px-4 py-2 rounded-lg border">Import Template</button>
+      <button class="px-4 py-2 rounded-lg border">Export All</button>
+    </div>
+
+    <!-- Requirements Cards -->
+    <div class="grid grid-cols-1 gap-6">
+      {requirements.map(req => (
+        <div class="glass rounded-2xl p-6">
+          <div class="flex justify-between items-start mb-6">
+            <div>
+              <h2 class="text-xl font-semibold">{req.course}</h2>
+              <p class="text-sm text-slate-500">Course ID: {req.id}</p>
+            </div>
+            <div class="flex gap-2">
+              <button class="px-3 py-1 text-sm rounded-lg border">Edit</button>
+              <button class="px-3 py-1 text-sm rounded-lg border">Clone</button>
+              <button class="px-3 py-1 text-sm rounded-lg border text-red-500">Delete</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Weekly Requirements -->
+            <div class="space-y-4">
+              <h3 class="font-semibold">Weekly Requirements</h3>
+              <div class="space-y-2">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Frequency:</span>
+                  <span>{req.weekly.frequency}x per week</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Duration:</span>
+                  <span>{req.weekly.duration} minutes</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Intensity:</span>
+                  <span>{req.weekly.intensity}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accepted Activities -->
+            <div class="space-y-4">
+              <h3 class="font-semibold">Accepted Activities</h3>
+              <div class="flex flex-wrap gap-2">
+                {req.activities.map(activity => (
+                  <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-sm">
+                    {activity}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <!-- Verification Methods -->
+            <div class="space-y-4">
+              <h3 class="font-semibold">Data Required</h3>
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <div class={`w-4 h-4 rounded ${req.verification.gps ? 'bg-green-500' : 'bg-slate-300'}`}></div>
+                  <span>GPS Tracking</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class={`w-4 h-4 rounded ${req.verification.heartRate ? 'bg-green-500' : 'bg-slate-300'}`}></div>
+                  <span>Heart Rate Data</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class={`w-4 h-4 rounded ${req.verification.photo ? 'bg-green-500' : 'bg-slate-300'}`}></div>
+                  <span>Southern ID</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grading Breakdown -->
+          <div class="mt-6">
+            <h3 class="font-semibold mb-4">Grading Breakdown</h3>
+            <div class="h-4 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden flex">
+              <div 
+                class="h-full bg-green-500" 
+                style={`width: ${req.grading.completion}%`}
+                title="Completion">
+              </div>
+              <div 
+                class="h-full bg-blue-500" 
+                style={`width: ${req.grading.intensity}%`}
+                title="Intensity">
+              </div>
+              <div 
+                class="h-full bg-purple-500" 
+                style={`width: ${req.grading.consistency}%`}
+                title="Consistency">
+              </div>
+            </div>
+            <div class="mt-2 flex gap-4 text-sm">
+              <div class="flex items-center gap-1">
+                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                <span>Completion ({req.grading.completion}%)</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                <span>Intensity ({req.grading.intensity}%)</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <div class="w-3 h-3 rounded-full bg-purple-500"></div>
+                <span>Consistency ({req.grading.consistency}%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </main>
+</DashboardLayout>

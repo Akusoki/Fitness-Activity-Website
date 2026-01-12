@@ -1,0 +1,162 @@
+---
+import DashboardLayout from '../layouts/DashboardLayout.astro';
+
+const courses = [
+  {
+    id: 'PE101',
+    name: 'Fitness Fundamentals',
+    enrolled: 45,
+    activityTypes: ['Run', 'Walk'],
+    requirements: '30 mins x 3/week',
+    semester: 'Fall 2025',
+    department: 'Physical Education',
+    syncRate: 96
+  },
+  {
+    id: 'PE205',
+    name: 'Advanced Conditioning',
+    enrolled: 28,
+    activityTypes: ['Run', 'Bike', 'Swim'],
+    requirements: '45 mins x 4/week',
+    semester: 'Fall 2025',
+    department: 'Physical Education',
+    syncRate: 92
+  },
+  {
+    id: 'WELL110',
+    name: 'Wellness & Activity',
+    enrolled: 32,
+    activityTypes: ['Run', 'Walk', 'Bike'],
+    requirements: '30 mins x 3/week',
+    semester: 'Fall 2025',
+    department: 'Health Sciences',
+    syncRate: 88
+  }
+];
+---
+
+<DashboardLayout title="Course Management - Strava Admin">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <div class="relative overflow-hidden glass p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg">
+        <div class="absolute top-0 right-0 w-32 h-32 transform translate-x-16 -translate-y-8">
+          <div class="absolute inset-0 bg-gradient-to-br from-accent/20 to-purple-500/20 rounded-full blur-2xl"></div>
+        </div>
+        <div class="relative">
+          <h3 class="text-sm font-medium text-slate-500 dark:text-slate-400">Active Courses</h3>
+          <p class="text-4xl font-bold mt-2 bg-gradient-to-r from-accent to-purple-600 bg-clip-text text-transparent">
+            {courses.length}
+          </p>
+          <span class="text-sm text-slate-500 dark:text-slate-400">Fall 2025 Semester</span>
+        </div>
+      </div>
+      <div class="relative overflow-hidden glass p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg">
+        <div class="absolute top-0 right-0 w-32 h-32 transform translate-x-16 -translate-y-8">
+          <div class="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-full blur-2xl"></div>
+        </div>
+        <div class="relative">
+          <h3 class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Enrolled</h3>
+          <p class="text-4xl font-bold mt-2 bg-gradient-to-r from-blue-500 to-cyan-500 bg-clip-text text-transparent">
+            {courses.reduce((sum, course) => sum + course.enrolled, 0)}
+          </p>
+          <span class="text-sm text-slate-500 dark:text-slate-400">Students using Strava</span>
+        </div>
+      </div>
+      <div class="relative overflow-hidden glass p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg">
+        <div class="absolute top-0 right-0 w-32 h-32 transform translate-x-16 -translate-y-8">
+          <div class="absolute inset-0 bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-full blur-2xl"></div>
+        </div>
+        <div class="relative">
+          <h3 class="text-sm font-medium text-slate-500 dark:text-slate-400">Average Sync Rate</h3>
+          <p class="text-4xl font-bold mt-2 bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-transparent">
+            {Math.round(courses.reduce((sum, course) => sum + course.syncRate, 0) / courses.length)}%
+          </p>
+          <span class="text-sm text-slate-500 dark:text-slate-400">Account connection rate</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Course List -->
+    <div class="glass rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-lg">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h2 class="text-xl font-bold bg-gradient-to-r from-accent to-purple-600 bg-clip-text text-transparent">
+            Active Courses
+          </h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Manage course settings and requirements</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-accent/50 hover:bg-accent/5 transition-colors duration-200">
+            <span class="bg-gradient-to-r from-accent to-purple-600 bg-clip-text text-transparent font-medium">
+              Import Course
+            </span>
+          </button>
+          <button class="px-4 py-2 bg-gradient-to-r from-accent to-purple-600 text-white rounded-lg font-medium shadow-lg shadow-accent/25 hover:shadow-accent/40 transition-shadow duration-200">
+            Add Course
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="text-left text-sm">
+            <tr>
+              <th class="py-3 px-4 bg-slate-50 dark:bg-slate-800/50 first:rounded-tl-lg last:rounded-tr-lg font-semibold text-slate-900 dark:text-slate-200">Course ID</th>
+              <th class="py-3 px-4 bg-slate-50 dark:bg-slate-800/50 font-semibold text-slate-900 dark:text-slate-200">Course Name</th>
+              <th class="py-3 px-4 bg-slate-50 dark:bg-slate-800/50 font-semibold text-slate-900 dark:text-slate-200">Department</th>
+              <th class="py-3 px-4 bg-slate-50 dark:bg-slate-800/50 font-semibold text-slate-900 dark:text-slate-200">Enrolled</th>
+              <th class="py-3 px-4 bg-slate-50 dark:bg-slate-800/50 font-semibold text-slate-900 dark:text-slate-200">Activity Types</th>
+              <th class="py-3 px-4 bg-slate-50 dark:bg-slate-800/50 font-semibold text-slate-900 dark:text-slate-200">Requirements</th>
+              <th class="py-3 px-4 bg-slate-50 dark:bg-slate-800/50 font-semibold text-slate-900 dark:text-slate-200">Sync Rate</th>
+              <th class="py-3 px-4 bg-slate-50 dark:bg-slate-800/50 font-semibold text-slate-900 dark:text-slate-200">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {courses.map(course => (
+              <tr class="border-b border-slate-100 dark:border-slate-700">
+                <td class="py-3 px-4 font-medium">{course.id}</td>
+                <td class="py-3 px-4">{course.name}</td>
+                <td class="py-3 px-4">{course.department}</td>
+                <td class="py-3 px-4">{course.enrolled} students</td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-1">
+                    {course.activityTypes.map(type => (
+                      <span class="px-3 py-1 text-xs font-medium rounded-full bg-accent/10 text-accent dark:bg-accent/20">
+                        {type}
+                      </span>
+                    ))}
+                  </div>
+                </td>
+                <td class="py-3 px-4 font-medium">{course.requirements}</td>
+                <td class="py-3 px-4">
+                  <div class={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${
+                    course.syncRate >= 95 ? 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400' :
+                    course.syncRate >= 90 ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-400' : 
+                    'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-400'
+                  }`}>
+                    <span class="text-lg">•</span>
+                    {course.syncRate}%
+                  </div>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-2">
+                    <button class="px-3 py-1 text-sm rounded-lg border border-slate-200 dark:border-slate-700 hover:border-accent/50 hover:bg-accent/5 transition-all duration-200">
+                      <span class="bg-gradient-to-r from-accent to-purple-600 bg-clip-text text-transparent font-medium">Edit</span>
+                    </button>
+                    <button class="px-3 py-1 text-sm rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500/50 hover:bg-blue-500/5 transition-all duration-200">
+                      <span class="bg-gradient-to-r from-blue-500 to-cyan-500 bg-clip-text text-transparent font-medium">Export</span>
+                    </button>
+                    <button class="px-3 py-1 text-sm rounded-lg border border-slate-200 dark:border-slate-700 hover:border-red-500/50 hover:bg-red-500/5 transition-all duration-200">
+                      <span class="bg-gradient-to-r from-red-500 to-rose-500 bg-clip-text text-transparent font-medium">Delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</DashboardLayout>

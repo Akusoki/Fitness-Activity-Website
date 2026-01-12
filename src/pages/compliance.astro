@@ -1,0 +1,150 @@
+---
+import DashboardLayout from '../layouts/DashboardLayout.astro';
+
+const alerts = [
+  {
+    id: 1,
+    type: 'Unsynced Account',
+    student: 'Emily Johnson',
+    course: 'PE101',
+    status: 'High',
+    lastSync: 'Never',
+    details: 'Student has not connected Strava account'
+  },
+  {
+    id: 2,
+    type: 'Suspicious Activity',
+    student: 'Michael Chang',
+    course: 'PE205',
+    status: 'Medium',
+    lastSync: '2 days ago',
+    details: 'Unusual speed patterns detected'
+  },
+  {
+    id: 3,
+    type: 'Privacy Policy',
+    student: 'Sarah Wilson',
+    course: 'WELL110',
+    status: 'Low',
+    lastSync: '1 day ago',
+    details: 'Privacy policy acceptance pending'
+  }
+];
+
+const complianceStats = {
+  totalStudents: 387,
+  connectedAccounts: 365,
+  privacyAccepted: 347,
+  suspiciousActivities: 5
+};
+---
+
+<DashboardLayout title="Compliance Dashboard - Strava Admin">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Summary Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+      <div class="glass p-6 rounded-2xl">
+        <h3 class="text-sm font-medium text-slate-500">Total Students Enrolled
+            
+        </h3>
+        <p class="text-3xl font-bold mt-2">{complianceStats.totalStudents}</p>
+        <span class="text-sm text-slate-500">Across all PE courses</span>
+      </div>
+      <div class="glass p-6 rounded-2xl">
+        <h3 class="text-sm font-medium text-slate-500">Connected Accounts</h3>
+        <p class="text-3xl font-bold mt-2">{complianceStats.connectedAccounts}</p>
+        <div class="flex items-center gap-1 text-sm">
+          <div class="h-2 w-2 rounded-full bg-green-500"></div>
+          <span class="text-green-500">
+            {Math.round((complianceStats.connectedAccounts / complianceStats.totalStudents) * 100)}% Connected
+          </span>
+        </div>
+      </div>
+      <div class="glass p-6 rounded-2xl">
+        <h3 class="text-sm font-medium text-slate-500">Privacy Acceptance</h3>
+        <p class="text-3xl font-bold mt-2">{complianceStats.privacyAccepted}</p>
+        <div class="flex items-center gap-1 text-sm">
+          <div class="h-2 w-2 rounded-full bg-blue-500"></div>
+          <span class="text-blue-500">
+            {Math.round((complianceStats.privacyAccepted / complianceStats.totalStudents) * 100)}% Accepted
+          </span>
+        </div>
+      </div>
+      <div class="glass p-6 rounded-2xl">
+        <h3 class="text-sm font-medium text-slate-500">Suspicious Activities</h3>
+        <p class="text-3xl font-bold mt-2">{complianceStats.suspiciousActivities}</p>
+        <span class="text-sm text-slate-500">Flagged for review</span>
+      </div>
+    </div>
+
+    <!-- Compliance Alerts -->
+    <div class="glass rounded-2xl p-6">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h2 class="text-xl font-semibold">Compliance Alerts</h2>
+          <p class="text-sm text-slate-500">Action required for these items</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="px-4 py-2 rounded-lg border">Export Report</button>
+          <button class="px-4 py-2 bg-accent text-white rounded-lg">Resolve All</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="text-left text-sm text-slate-500">
+            <tr class="border-b border-slate-200 dark:border-slate-700">
+              <th class="py-3 px-4">Alert Type</th>
+              <th class="py-3 px-4">Student</th>
+              <th class="py-3 px-4">Course</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4">Last Sync</th>
+              <th class="py-3 px-4">Details</th>
+              <th class="py-3 px-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {alerts.map(alert => (
+              <tr class="border-b border-slate-100 dark:border-slate-700">
+                <td class="py-3 px-4 font-medium">{alert.type}</td>
+                <td class="py-3 px-4">{alert.student}</td>
+                <td class="py-3 px-4">{alert.course}</td>
+                <td class="py-3 px-4">
+                  <span class={`inline-flex items-center px-2 py-1 rounded-full text-xs ${
+                    alert.status === 'High' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' :
+                    alert.status === 'Medium' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300' :
+                    'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300'
+                  }`}>
+                    {alert.status}
+                  </span>
+                </td>
+                <td class="py-3 px-4">{alert.lastSync}</td>
+                <td class="py-3 px-4">{alert.details}</td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-2">
+                    <button class="px-3 py-1 text-sm rounded-lg border">Review</button>
+                    <button class="px-3 py-1 text-sm rounded-lg border">Resolve</button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Privacy Policy Status -->
+    <div class="glass rounded-2xl p-6 mt-6">
+      <h2 class="text-xl font-semibold mb-4">Privacy Policy Status</h2>
+      <div class="h-4 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+        <div 
+          class="h-full bg-green-500" 
+          style={`width: ${Math.round((complianceStats.privacyAccepted / complianceStats.totalStudents) * 100)}%`}>
+        </div>
+      </div>
+      <div class="mt-2 text-sm text-slate-500">
+        {complianceStats.privacyAccepted} out of {complianceStats.totalStudents} students have accepted the privacy policy
+      </div>
+    </div>
+  </main>
+</DashboardLayout>

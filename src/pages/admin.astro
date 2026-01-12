@@ -1,0 +1,562 @@
+---
+import DashboardLayout from '../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout title="Strava Admin — Tailwind Dashboard">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Users table -->
+      <section class="lg:col-span-8">
+        <!-- change -->
+        <div class="relative overflow-hidden rounded-2xl p-6 shadow-lg border border-slate-200 dark:border-slate-700 bg-gray-200 dark:bg-slate-900">
+          <div class="absolute top-0 right-0 w-32 h-32 transform translate-x-16 -translate-y-8">
+            <div class="absolute inset-0 scale-150 bg-gradient-to-br from-accent/20 to-purple-500/20 rounded-full blur-2xl"></div>
+          </div>
+          <div class="relative flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-xl font-semibold">Users</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Manage users, approvals, and data pulls</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="addUserBtn" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-accent to-purple-600 text-white rounded-lg font-medium shadow-lg shadow-accent/25 hover:shadow-accent/40 transition-shadow duration-200">+Add User</button>
+              <div class="flex bg-slate-100 dark:bg-slate-700 rounded-lg p-1 items-center gap-1">
+                <button class="px-3 py-1 text-sm">Import</button>
+                <button class="px-3 py-1 text-sm">Export</button>
+                <button class="px-3 py-1 text-sm">Review</button>
+                <button class="px-3 py-1 text-sm">Bulk Pull</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div class="flex-1">
+              <input id="searchBox" type="search" placeholder="Search name or Southern ID" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 p-2 bg-transparent">
+            </div>
+            <div class="text-sm text-slate-500 dark:text-slate-400">Showing <span id="tableCount">8</span> users • Page <span id="currentPageDisplay">1</span>/<span id="totalPagesDisplay">1</span></div>
+          </div>
+
+          <!-- Table -->
+          <div class="relative overflow-x-auto">
+            <table id="usersTable" class="w-full table-auto text-left">
+              <thead class="text-slate-500 text-sm">
+                <tr class="border-b border-slate-200 dark:border-slate-700">
+                  <th class="py-3 pr-6 table-head" data-sort="name">User</th>
+                  <th class="py-3 px-4 table-head hidden md:table-cell" data-sort="id">Southern ID</th>
+                  <th class="py-3 px-4 table-head" data-sort="join">Join Date</th>
+                  <th class="py-3 px-4 table-head" data-sort="status">Status</th>
+                  <th class="py-3 pl-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTbody" class="text-sm">
+                <!-- populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+              <div class="relative flex items-center justify-between mt-4">
+                <div class="flex items-center gap-2">
+                  <button class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors duration-200 font-medium text-sm" onclick="prevPage()">Prev</button>
+                  <button class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors duration-200 font-medium text-sm" onclick="nextPage()">Next</button>
+                  <ul id="pagination" class="inline-flex items-center gap-1 ml-3"></ul>
+                </div>
+              </div>
+        </div>
+      </section>
+
+      <!-- Right: Profile & Chart -->
+      <aside class="lg:col-span-4 flex flex-col gap-6">
+        <div class="relative overflow-hidden rounded-2xl p-6 shadow-lg border border-slate-200 dark:border-slate-700 bg-gray-200 dark:bg-slate-900">
+          <div class="absolute top-0 right-0 w-32 h-32 transform translate-x-16 -translate-y-8">
+            <div class="absolute inset-0 bg-gradient-to-br from-accent/20 to-purple-500/20 rounded-full blur-2xl"></div>
+          </div>
+          <div class="relative flex items-center gap-4">
+            <img id="profileAvatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop&s=123456" alt="avatar" class="avatar bg-slate-200 dark:bg-slate-700">
+            <div>
+              <div id="profileName" class="text-lg font-semibold">Select a user</div>
+              <div id="profileSubtitle" class="text-sm text-slate-500 dark:text-slate-400">SAU ID: <span id="profileSouthernId" class="font-semibold">—</span> &middot; Status: <span id="profileStatus">—</span></div>
+            </div>
+          </div>
+
+          <div class="relative mt-4">
+            <div class="text-sm text-slate-500 dark:text-slate-400">Recent Activity</div>
+            <div class="mt-2">
+              <canvas id="activityChart" height="140"></canvas>
+            </div>
+          </div>
+
+          <div class="relative mt-4 grid grid-cols-1 gap-2">
+            
+            <button class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-green-500/5 hover:border-green-500/50 hover:bg-green-500/10 transition-all duration-200">
+              <span class="bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-transparent font-medium">Pull User Data</span>
+            </button>
+            <button class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-accent/50 hover:bg-accent/5 transition-all duration-200">
+              <span class="bg-gradient-to-r from-accent to-purple-600 bg-clip-text text-transparent font-medium">View Full Profile</span>
+            </button>
+            <button id="sendConnBtn" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-blue-500/50 hover:bg-blue-500/5 transition-all duration-200">
+              <span class="bg-gradient-to-r from-blue-500 to-cyan-500 bg-clip-text text-transparent font-medium">Send Instructions</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="relative overflow-hidden rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-lg bg-gray-200 dark:bg-slate-900">
+          <div class="absolute top-0 right-0 w-32 h-32 transform translate-x-16 -translate-y-8 pointer-events-none" style="z-index: 0;">
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-full blur-2xl"></div>
+          </div>
+          <h3 class="relative font-semibold mb-3" style="z-index: 1;">Admin Quick Actions</h3>
+          <div class="relative flex flex-col gap-2" style="z-index: 1;">
+            <button class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-accent/50 hover:bg-accent/5 transition-all duration-200">
+              <span class="bg-gradient-to-r from-accent to-purple-600 bg-clip-text text-transparent font-medium">Export Southern IDs</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="mt-8 text-center text-sm text-slate-500 dark:text-slate-400">Tailwind UI Admin Page - V4</footer>
+  </main>
+
+  <!-- Modal (pop up) -->
+  <div id="userModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h4 class="text-lg font-semibold">Add / Edit User</h4>
+        <button class="text-slate-600 dark:text-slate-300" onclick="closeModal()">✕</button>
+      </div>
+      <form id="userForm" onsubmit="return false;" class="space-y-3">
+        <div>
+          <label class="text-sm">Full name</label>
+          <input id="formName" class="w-full mt-1 p-2 rounded-lg border bg-transparent" />
+        </div>
+        <div>
+          <label class="text-sm">Strava ID</label>
+          <input id="formStrava" class="w-full mt-1 p-2 rounded-lg border bg-transparent" />
+        </div>
+        <div>
+          <label class="text-sm">Status</label>
+          <select id="formStatus" class="w-full mt-1 p-2 rounded-lg border bg-transparent">
+            <option>Active</option>
+            <option>Pending</option>
+            <option>Suspended</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm">Join date</label>
+          <input id="formJoin" type="date" class="w-full mt-1 p-2 rounded-lg border bg-transparent" />
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-accent text-white">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script is:inline src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script>
+    declare const Chart: any;
+
+    interface User {
+      id: number;
+      name: string;
+      strava: string;
+      status: 'Active' | 'Pending' | 'Suspended';
+      join: string;
+      avatar: string;
+    }
+
+    interface SortState {
+      key: keyof User | null;
+      asc: boolean;
+    }
+
+    // Utility functions
+    function getElement<T extends HTMLElement = HTMLElement>(id: string): T | null {
+      return document.getElementById(id) as T | null;
+    }
+
+    function getInputValue(id: string): string {
+      return (getElement<HTMLInputElement>(id)?.value || '');
+    }
+
+    function setInputValue(id: string, value: string): void {
+      const el = getElement<HTMLInputElement>(id);
+      if (el) el.value = value;
+    }
+
+    function setText(id: string, text: string): void {
+      const el = getElement(id);
+      if (el) el.innerText = text;
+    }
+
+    function toggleClass(id: string, className: string, force?: boolean): void {
+      const el = getElement(id);
+      if (el) el.classList.toggle(className, force);
+    }
+
+    // API Configuration
+    const API_BASE_URL = 'http://localhost:5204/api';
+    
+    let users: User[] = [];
+
+    let currentEditingUserId: number | null = null;
+
+    async function saveUser() {
+      const name = getInputValue('formName');
+      const strava = getInputValue('formStrava');
+      const status = getInputValue('formStatus');
+      const join = getInputValue('formJoin');
+
+      if (!name || !strava || !status || !join) {
+        alert('Please fill in all fields');
+        return;
+      }
+
+      try {
+        // Collect form data
+        const userData = {
+          name,
+          stravaId: strava,
+          status,
+          joinDate: join,
+          avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop&s=1'
+        };
+
+        if (currentEditingUserId) {
+          // Update existing user
+          const response = await fetch(`${API_BASE_URL}/users/${currentEditingUserId}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(userData)
+          });
+          if (!response.ok) throw new Error('Failed to update user');
+          console.log('User updated successfully');
+        } else {
+          // Create new user
+          const response = await fetch(`${API_BASE_URL}/users`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(userData)
+          });
+          if (!response.ok) throw new Error('Failed to create user');
+          console.log('User created successfully');
+        }
+
+        closeModal();
+        await loadUsers();
+      } catch (error) {
+        console.error('Error saving user:', error);
+        alert('Failed to save user. Check console for details.');
+      }
+    }
+
+    // State
+    let currentPage = 1;
+    const perPage = 5;
+    let filtered: User[] = users.slice();
+    let currentSort: SortState = {key: null, asc: true};
+    let chart: any = null;
+
+    function refreshTable() {
+      const q = getInputValue('searchBox').toLowerCase();
+      filtered = users.filter(u => (u.name + u.strava + u.id.toString()).toLowerCase().includes(q));
+      applySort();
+      renderTable();
+    }
+
+    async function loadUsers() {
+      try {
+        console.log('Attempting to fetch from:', `${API_BASE_URL}/users`);
+        const response = await fetch(`${API_BASE_URL}/users`);
+        console.log('Response status:', response.status);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const apiUsers = await response.json();
+        // Map API response to frontend format
+        users = apiUsers.map((u: any) => ({
+          id: u.id,
+          name: u.name,
+          strava: u.stravaId,
+          status: u.status,
+          join: u.joinDate?.split('T')[0] || u.joinDate,
+          avatar: u.avatar
+        }));
+        console.log('Users loaded:', users);
+        refreshTable();
+      } catch (error) {
+        console.error('Error loading users:', error);
+        // Load fallback data
+        users = [
+          {id:512845,name:'Aval Thompson',strava: 'ST12345',status:'Active',join:'2024-02-14',avatar:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop&s=1'},
+          {id:498237,name:'Liam Johnson',strava: 'ST54321',status:'Pending',join:'2024-07-12',avatar:'https://images.unsplash.com/photo-1545996124-1c3a1b1d5f5b?q=80&w=200&auto=format&fit=crop&s=2'},
+          {id:527634,name:'Sophia Lee',strava: 'ST77777',status:'Active',join:'2023-11-01',avatar:'https://images.unsplash.com/photo-1545996124-1c3a1b1d5f5b?q=80&w=200&auto=format&fit=crop&s=3'},
+          {id:503421,name:'Noah Martinez',strava: 'ST99999',status:'Suspended',join:'2022-05-23',avatar:'https://images.unsplash.com/photo-1545996124-1c3a1b1d5f5b?q=80&w=200&auto=format&fit=crop&s=4'},
+          {id:539187,name:'Olivia Brown',strava: 'ST22222',status:'Active',join:'2025-01-02',avatar:'https://images.unsplash.com/photo-1545996124-1c3a1b1d5f5b?q=80&w=200&auto=format&fit=crop&s=5'},
+          {id:491562,name:'William Davis',strava: 'ST33333',status:'Active',join:'2023-03-18',avatar:'https://images.unsplash.com/photo-1545996124-1c3a1b1d5f5b?q=80&w=200&auto=format&fit=crop&s=6'},
+          {id:524903,name:'Mia Garcia',strava: 'ST44444',status:'Pending',join:'2024-10-01',avatar:'https://images.unsplash.com/photo-1545996124-1c3a1b1d5f5b?q=80&w=200&auto=format&fit=crop&s=7'},
+          {id:508776,name:'James Wilson',strava: 'ST88888',status:'Active',join:'2021-08-09',avatar:'https://images.unsplash.com/photo-1545996124-1c3a1b1d5f5b?q=80&w=200&auto=format&fit=crop&s=8'}
+        ];
+        refreshTable();
+      }
+    }
+
+    function applySort() {
+      if(!currentSort.key) return;
+      filtered.sort((a,b) => {
+        if(currentSort.key === 'join') {
+          const dateA = new Date(a[currentSort.key]);
+          const dateB = new Date(b[currentSort.key]);
+          return currentSort.asc ? dateA.getTime() - dateB.getTime() : dateB.getTime() - dateA.getTime();
+        }
+        const A = a[currentSort.key!];
+        const B = b[currentSort.key!];
+        if(A < B) return currentSort.asc ? -1 : 1;
+        if(A > B) return currentSort.asc ? 1 : -1;
+        return 0;
+      });
+    }
+
+    function renderTable() {
+      const tbody = getElement('usersTbody');
+      if (!tbody) return;
+      
+      tbody.innerHTML = '';
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total/perPage));
+      if(currentPage > totalPages) currentPage = totalPages;
+      
+      setText('tableCount', total.toString());
+      setText('currentPageDisplay', currentPage.toString());
+      setText('totalPagesDisplay', totalPages.toString());
+      
+      const start = (currentPage-1) * perPage;
+      const pageItems = filtered.slice(start, start + perPage);
+      
+      pageItems.forEach(u => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-slate-100 dark:border-slate-700';
+        tr.innerHTML = `
+          <td class="py-3 pr-6">
+            <div class="flex items-center gap-3">
+              <img src="${u.avatar}" class="avatar bg-slate-200 dark:bg-slate-700" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="avatar bg-gradient-to-br from-accent/20 to-purple-500/20 flex items-center justify-center font-semibold text-accent" style="display:none;">${u.name.charAt(0)}</div>
+              <div>
+                <div class="font-medium">${u.name}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">ID: 0${u.id}</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-4 hidden md:table-cell text-sm text-slate-500">0${u.id}</td>
+          <td class="py-3 px-4">${u.join}</td>
+          <td class="py-3 px-4">${statusBadge(u.status)}</td>
+          <td class="py-3 pl-4 text-right">
+            <div class="inline-flex gap-2">
+              <button class="px-3 py-1 text-sm rounded-lg border border-slate-300 dark:border-slate-700 hover:border-accent/50 hover:bg-accent/5 transition-all duration-200" onclick="selectUser(${u.id})">
+                <span class="bg-gradient-to-r from-accent to-purple-600 bg-clip-text text-transparent font-medium">View</span>
+              </button>
+              <button class="px-3 py-1 text-sm rounded-lg border border-slate-300 dark:border-slate-700 hover:border-blue-500/50 hover:bg-blue-500/5 transition-all duration-200" onclick="openEdit(${u.id})">
+                <span class="bg-gradient-to-r from-blue-500 to-cyan-500 bg-clip-text text-transparent font-medium">Edit</span>
+              </button>
+              <button class="px-3 py-1 text-sm rounded-lg border border-slate-300 dark:border-slate-700 hover:border-red-500/50 hover:bg-red-500/5 transition-all duration-200" onclick="confirmDelete(${u.id})">
+                <span class="bg-gradient-to-r from-red-500 to-rose-500 bg-clip-text text-transparent font-medium">Delete</span>
+              </button>
+            </div>
+            <div class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <a href="#" onclick="sendInstructions(${u.id});return false;" class="mr-3">Send Instructions</a>
+              <a href="#" onclick="pullData(${u.id});return false;">Pull Data</a>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      
+      renderPagination(totalPages);
+    }
+
+    function statusBadge(s: User['status']) {
+      if(s === 'Active') {
+        return '<span class="px-3 py-1 text-xs font-medium rounded-full bg-green-500/10 text-green-600 dark:bg-green-500/20 dark:text-green-400">Active</span>';
+      }
+      if(s === 'Pending') {
+        return '<span class="px-3 py-1 text-xs font-medium rounded-full bg-yellow-500/10 text-yellow-600 dark:bg-yellow-500/20 dark:text-yellow-400">Pending</span>';
+      }
+      if(s === 'Suspended') {
+        return '<span class="px-3 py-1 text-xs font-medium rounded-full bg-red-500/10 text-red-600 dark:bg-red-500/20 dark:text-red-400">Suspended</span>';
+      }
+      return '<span class="px-3 py-1 text-xs font-medium rounded-full bg-slate-500/10 text-slate-600 dark:bg-slate-500/20 dark:text-slate-400">' + s + '</span>';
+    }
+
+    function renderPagination(totalPages: number) {
+      const ul = getElement('pagination');
+      if (!ul) return;
+      
+      ul.innerHTML = '';
+      for(let i = 1; i <= totalPages; i++) {
+        const li = document.createElement('li');
+        li.innerHTML = `<button class="px-3 py-2 rounded-lg font-medium text-sm transition-all duration-200 ${i === currentPage ? 'bg-gradient-to-r from-accent to-purple-600 text-white' : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600'}" onclick="gotoPage(${i})">${i}</button>`;
+        ul.appendChild(li);
+      }
+    }
+
+    function gotoPage(n: number) { currentPage = n; renderTable(); }
+    function nextPage() { currentPage++; renderTable(); }
+    function prevPage() { if(currentPage > 1) currentPage--; renderTable(); }
+
+    function selectUser(id: number) {
+      const u = users.find(x => x.id === id);
+      if(!u) return;
+      setText('profileName', u.name);
+      setText('profileSouthernId', '0' + u.id);
+      setText('profileStatus', u.status);
+      const avatar = getElement<HTMLImageElement>('profileAvatar');
+      if(avatar) avatar.src = u.avatar;
+      updateChart(id);
+    }
+
+    function openEdit(id: number) {
+      const u = users.find(x => x.id === id);
+      if(!u) return;
+      currentEditingUserId = id;
+      setInputValue('formName', u.name || '');
+      setInputValue('formStrava', u.strava || '');
+      setInputValue('formStatus', u.status || '');
+      // Format date for input field (YYYY-MM-DD)
+      const dateObj = new Date(u.join);
+      const dateStr = dateObj.toISOString().split('T')[0];
+      setInputValue('formJoin', dateStr);
+      openModal();
+    }
+
+    function confirmDelete(id: number) {
+      if(confirm('Delete user ID ' + id + '? (visual-only)')) {
+        alert('Deleted (visual-only). In a real app this would call the server.');
+      }
+    }
+
+    function sendInstructions(id: number) {
+      alert('Send connection instructions to user ID ' + id + ' (visual-only)');
+    }
+
+    function pullData(id: number) {
+      alert('Triggering user data pull for ID ' + id + ' (visual-only)');
+    }
+
+    function openModal() {
+      toggleClass('userModal', 'hidden', false);
+      toggleClass('userModal', 'flex', true);
+    }
+
+    function closeModal() {
+      toggleClass('userModal', 'flex', false);
+      toggleClass('userModal', 'hidden', true);
+    }
+
+    function createChart() {
+      const ctx = getElement<HTMLCanvasElement>('activityChart');
+      if (!ctx) return;
+
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Activity (km)',
+            data: [],
+            tension: 0.4,
+            fill: true,
+            backgroundColor: 'rgba(124,58,237,0.12)',
+            borderColor: 'rgba(124,58,237,0.95)',
+            pointRadius: 3
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { display: true },
+            y: { display: true }
+          }
+        }
+      });
+    }
+
+    function updateChart(seed: number) {
+      if (!chart) return;
+
+      const labels: string[] = [];
+      const data: number[] = [];
+      const start = new Date();
+      
+      for(let i = 6; i >= 0; i--) {
+        const d = new Date(start);
+        d.setDate(d.getDate() - i);
+        labels.push(d.toLocaleDateString());
+      }
+      
+      let s = seed;
+      for(let i = 0; i < 7; i++) {
+        s = (s * 9301 + 49297) % 233280;
+        data.push(Math.round((s/233280) * 30) + 2);
+      }
+      
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = data;
+      chart.update();
+    }
+
+    // Table sorting
+    document.querySelectorAll('[data-sort]').forEach((th: Element) => {
+      th.addEventListener('click', () => {
+        const key = th.getAttribute('data-sort') as keyof User;
+        if(key === currentSort.key) currentSort.asc = !currentSort.asc;
+        else {
+          currentSort.key = key;
+          currentSort.asc = true;
+        }
+        applySort();
+        renderTable();
+      });
+    });
+
+    // Add user button handler
+    const addUserBtn = getElement('addUserBtn');
+    const userForm = getElement<HTMLFormElement>('userForm');
+    
+    addUserBtn?.addEventListener('click', () => {
+      currentEditingUserId = null;
+      userForm?.reset();
+      openModal();
+    });
+
+    // Form submission
+    userForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await saveUser();
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', async () => {
+      createChart();
+      await loadUsers();
+      if (users.length > 0) {
+        selectUser(users[0].id);
+      }
+    });
+
+    // Expose functions to window for onclick handlers
+    (window as any).gotoPage = gotoPage;
+    (window as any).nextPage = nextPage;
+    (window as any).prevPage = prevPage;
+    (window as any).selectUser = selectUser;
+    (window as any).openEdit = openEdit;
+    (window as any).confirmDelete = confirmDelete;
+    (window as any).sendInstructions = sendInstructions;
+    (window as any).pullData = pullData;
+    (window as any).closeModal = closeModal;
+  </script>
+</DashboardLayout>
